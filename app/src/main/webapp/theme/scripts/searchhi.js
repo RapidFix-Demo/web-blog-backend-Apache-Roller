@@ -17,6 +17,19 @@
 */
 /* http://www.kryogenix.org/code/browser/searchhi/ */
 /* Modified 20021006 to fix query string parsing and add case insensitivity */
+
+// Utility function to escape HTML special characters
+function escapeHTML(str) {
+    return str.replace(/&/g, '&amp;')
+              .replace(/</g, '&lt;')
+              .replace(/>/g, '&gt;')
+              .replace(/"/g, '&quot;')
+              .replace(/'/g, '&#039;');
+}
+
+// Sanitization added for XSS mitigation
+
+
 function highlightWord(node,word) {
 	// Iterate into this nodes childNodes
 	if (node.hasChildNodes) {
@@ -63,7 +76,9 @@ function googleSearchHighlight() {
 		var qsip = qsa[i].split('=');
         if (qsip.length == 1) continue;
         if (qsip[0] == 'q' || qsip[0] == 'p') { // q= for Google, p= for Yahoo
-            var words = unescape(qsip[1].replace(/\+/g,' ')).split(/\s+/);
+            var decodedWord = unescape(qsip[1].replace(/\+/g, ' '));
+            var sanitizedWord = escapeHTML(decodedWord);
+            var words = sanitizedWord.split(/\s+/);
             for (var w=0;w<words.length;w++) {
                 highlightWord(document.getElementsByTagName("body")[0],words[w]);
             }
@@ -76,7 +91,9 @@ function highlightTerm() {
     // ensure this only executes when showing search results
     if (document.getElementById("searchAgain")) {
         var searchTerm = document.getElementById("q").value;
-        var words = unescape(searchTerm.replace(/\+/g,' ')).split(/\s+/);
+        var decodedTerm = unescape(searchTerm.replace(/\+/g, ' '));
+        var sanitizedTerm = escapeHTML(decodedTerm);
+        var words = sanitizedTerm.split(/\s+/);
         for (var w=0;w<words.length;w++) {
             highlightWord(document.getElementsByTagName("body")[0],words[w]);
         }
